@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QPP Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css" />
+<script defer src="assets/js/common.js"></script>
+<!-- Chart.js (for charts) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<!-- jsPDF (for export to PDF) -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+</head>
+<body>
+<canvas id="particles"></canvas>
+<header class="app-header glass">
+  <div class="left">
+    <button id="menuBtn" class="btn icon">☰</button>
+    <a href="index.html" class="brand">QPP</a>
+  </div>
+  <div class="right">
+    <a class="social" target="_blank" id="fbLink" rel="noopener" aria-label="Facebook" target="_blank"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.5 9.9v-7h-2v-3h2v-2.3c0-2 1.2-3.1 3-3.1.9 0 1.8.1 1.8.1v2h-1c-1 0-1.3.6-1.3 1.2V12h2.2l-.3 3h-1.9v7A10 10 0 0 0 22 12z"/></svg></a>
+    <a class="social" target="_blank" id="igLink" rel="noopener" aria-label="Instagram" target="_blank"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM18 6.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg></a>
+    <a class="social" target="_blank" id="ytLink" rel="noopener" aria-label="YouTube" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1C4.5 20.5 12 20.5 12 20.5s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.6 15.5v-7l6 3.5-6 3.5z"/></svg></a>
+    <button id="themeToggle" class="btn">🌓</button>
+    <button id="logoutBtn" class="btn danger">Logout</button>
+  </div>
+</header>
+<aside id="sidebar" class="sidebar glass">
+  <nav>
+    <a href="admin.html">Admin</a>
+    <a href="promoter.html">Promoter</a>
+    <a href="affiliate.html">Affiliate</a>
+    <a href="kyc.html">KYC</a>
+  </nav>
+</aside>
+
+<main class="container">
+  <h1>Admin Overview</h1>
+  <section class="card glass">
+    <h3>KYC Approvals</h3>
+    <div class="table-wrap"><table id="kycTable"></table></div>
+    <div class="row-inline">
+      <button class="btn tiny" id="approveAsPromoter">Approve as Promoter</button>
+      <button class="btn tiny" id="approveAsAffiliate">Approve as Affiliator</button>
+      <button class="btn tiny" id="rejectKyc">Reject</button>
+    </div>
+  </section>
+  <section class="glass toolbar">
+    <label>Timeframe</label>
+    <select id="timeframe">
+      <option>Daily</option>
+      <option>Weekly</option>
+      <option>Monthly</option>
+      <option>Yearly</option>
+    </select>
+    <label>Role Focus</label>
+    <select id="roleFocus">
+      <option value="both">Both</option>
+      <option value="promoter">Promoter</option>
+      <option value="affiliate">Affiliator</option>
+    </select>
+    <button class="btn" id="exportReport">Export PDF</button>
+  </section>
+
+  <section class="grid-4">
+    <div class="kpi glass" id="kpiTotalSales">Total Sales</div>
+    <div class="kpi glass" id="kpiPaid">Commission Paid</div>
+    <div class="kpi glass" id="kpiHold">Commission On Hold</div>
+    <div class="kpi glass" id="kpiRoi">ROI</div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card glass">
+      <h3>Revenue Trends</h3>
+      <canvas id="revChart"></canvas>
+    </div>
+    <div class="card glass">
+      <h3>Commission Payout Status</h3>
+      <canvas id="payoutChart"></canvas>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card glass">
+      <h3>Coupons Used per Month</h3>
+      <canvas id="couponChart"></canvas>
+    </div>
+    <div class="card glass">
+      <h3>Region Performance (Heat)</h3>
+      <div id="heat" class="heat-grid"></div>
+      <div class="legend">
+        <span class="dot yellow"></span> Promoter
+        <span class="dot green"></span> Affiliator
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card glass">
+      <h3>ROI Gauge</h3>
+      <div class="gauge">
+        <div class="gauge-fill" id="roiFill"></div>
+        <div class="gauge-center" id="roiValue">0%</div>
+      </div>
+    </div>
+    <div class="card glass">
+      <h3>Total Sales Growth</h3>
+      <canvas id="growthChart"></canvas>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card glass">
+      <h3>Promoters List</h3>
+      <div class="toolbar row-inline">
+        <button class="btn tiny" id="addPromoter" class="hidden">Add</button>
+        <button class="btn tiny" id="editPromoter" class="hidden">Edit</button>
+        <button class="btn tiny" id="delPromoter" class="hidden">Delete</button>
+        <select id="downloadPromoterSelect"></select>
+        <button class="btn tiny" id="downloadPromoter">Download Details</button>
+      </div>
+      <div class="table-wrap">
+        <table id="promoterTable"></table>
+      </div>
+      <h4>Promotional Assets</h4>
+      <div class="table-wrap">
+        <table id="promoterAssets"></table>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <h3>Affiliators List</h3>
+      <div class="toolbar row-inline">
+        <button class="btn tiny" id="addAffiliate" class="hidden">Add</button>
+        <button class="btn tiny" id="editAffiliate" class="hidden">Edit</button>
+        <button class="btn tiny" id="delAffiliate" class="hidden">Delete</button>
+        <select id="downloadAffiliateSelect"></select>
+        <button class="btn tiny" id="downloadAffiliate">Download Details</button>
+      </div>
+      <div class="table-wrap">
+        <table id="affiliateTable"></table>
+      </div>
+      <h4>Promotional Assets</h4>
+      <div class="table-wrap">
+        <table id="affiliateAssets"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card glass">
+    <h3>Leaderboard</h3>
+    <div class="table-wrap">
+      <table id="leaderboardTable"></table>
+    </div>
+    <canvas id="leaderboardChart"></canvas>
+  </section>
+
+  
+  <section class="card glass">
+    <h3>Manage User Data (Full Control)</h3>
+    <div class="toolbar row-inline">
+      <label>Role</label>
+      <select id="mgrRole">
+        <option value="promoter">Promoter</option>
+        <option value="affiliate">Affiliator</option>
+      </select>
+      <label>User</label>
+      <select id="mgrUser"></select>
+      <button class="btn tiny" id="mgrRefresh">Load</button>
+    </div>
+
+    <details open>
+      <summary><strong>1) Overview</strong></summary>
+      <div class="grid-4">
+        <div class="kpi glass"><label>Total Commission Earned</label><input id="ov_commission" /></div>
+        <div class="kpi glass"><label>Current Tier</label>
+          <select id="ov_tier">
+            <option>Newbie</option><option>Bronze</option><option>Silver</option><option>Gold</option>
+            <option>Platinum</option><option>Diamond</option><option>Legend</option>
+          </select>
+        </div>
+        <div class="kpi glass"><label>Total Rewards Earned</label><input id="ov_rewards" /></div>
+        <div class="kpi glass"><label>Progress to Next Reward (%)</label><input id="ov_progress" /></div>
+      </div>
+      <div class="row-inline">
+        <label>Commission % Lookup (auto): Newbie 3.5, Bronze 5, Silver 7.5, Gold 10, Platinum 12.5, Diamond 15, Legend 20</label>
+      </div>
+      <div class="row-inline">
+        <button class="btn tiny" id="saveOverview">Save Overview</button>
+      </div>
+      <div class="grid-2">
+        <div class="card glass">
+          <h4>List of Promotions</h4>
+          <div class="table-wrap"><table id="tblPromotions"></table></div>
+          <div class="row-inline">
+            <button class="btn tiny" id="addPromotion">Add</button>
+            <button class="btn tiny" id="delPromotion">Delete</button>
+          </div>
+        </div>
+        <div class="card glass">
+          <h4>Achievements & Rewards</h4>
+          <div class="table-wrap"><table id="tblAchievements"></table></div>
+          <div class="row-inline">
+            <button class="btn tiny" id="addAchievement">Add</button>
+            <button class="btn tiny" id="delAchievement">Delete</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary><strong>2) Webinar / Seminar</strong></summary>
+      <div class="table-wrap"><table id="tblEvents"></table></div>
+      <div class="row-inline">
+        <button class="btn tiny" id="addEvent">Add</button>
+        <button class="btn tiny" id="editEvent">Edit</button>
+        <button class="btn tiny" id="delEvent">Delete</button>
+      </div>
+    </details>
+
+    <details>
+      <summary><strong>3) Performance Insights</strong></summary>
+      <div class="grid-3">
+        <div class="kpi glass"><label>Performance Insights</label><input id="pi_notes" placeholder="free text summary" /></div>
+        <div class="kpi glass"><label>Promotions Required for Next Tier</label><input id="pi_required" /></div>
+        <div class="kpi glass"><label>Customer Care Score</label><input id="pi_care" /></div>
+      </div>
+      <div class="row-inline"><button class="btn tiny" id="savePI">Save Performance Insights</button></div>
+    </details>
+
+    <details>
+      <summary><strong>4) Earn & Scale Up</strong></summary>
+      <div class="grid-3">
+        <div class="kpi glass"><label>Commission Payout Status</label><input id="es_payout" placeholder="e.g., Pending/Processed" /></div>
+        <div class="kpi glass"><label>Progress Towards Next Achievement</label><input id="es_progress" /></div>
+        <div class="kpi glass"><label>No. of Promotions Required</label><input id="es_required" /></div>
+      </div>
+      <div class="row-inline"><button class="btn tiny" id="saveES">Save Earn & Scale</button></div>
+    </details>
+
+    <details>
+      <summary><strong>5) Active Coupons</strong></summary>
+      <div class="table-wrap"><table id="tblCoupons"></table></div>
+      <div class="row-inline">
+        <button class="btn tiny" id="addCoupon">Add</button>
+        <button class="btn tiny" id="editCoupon">Edit</button>
+        <button class="btn tiny" id="delCoupon">Delete</button>
+      </div>
+    </details>
+
+    <details>
+      <summary><strong>6) Products Promoted</strong></summary>
+      <div class="table-wrap"><table id="tblProducts"></table></div>
+      <div class="row-inline">
+        <button class="btn tiny" id="addProduct">Add</button>
+        <button class="btn tiny" id="editProduct">Edit</button>
+        <button class="btn tiny" id="delProduct">Delete</button>
+      </div>
+    </details>
+
+    <details>
+      <summary><strong>7) New Lead Alerts / Support</strong></summary>
+      <div class="table-wrap"><table id="tblLeads"></table></div>
+      <div class="row-inline">
+        <button class="btn tiny" id="addLead">Add</button>
+        <button class="btn tiny" id="editLead">Edit</button>
+        <button class="btn tiny" id="delLead">Delete</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="card glass">
+    <h3>Reports / FAQ</h3>
+    <details>
+      <summary>FAQ</summary>
+      <ol>
+        <li>How to approve KYC?</li>
+        <li>How to manage promoters & affiliators?</li>
+        <li>How to export reports?</li>
+      </ol>
+    </details>
+  </section>
+</main>
+
+<script defer src="assets/js/admin.js"></script>
+</body>
+</html>

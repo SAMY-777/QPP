@@ -1,0 +1,19 @@
+
+Particle Skins (front-end only)
+--------------------------------
+Two skins are available:
+- constellation  (default)  [Idea #7 Constellation+]
+- vortex         (aka 'vortex-galaxy' / 'galaxy')  [Idea #8 Vortex Galaxy]
+
+Switch options:
+1) data attribute on <html>:
+   <html data-particles="vortex"> ...
+
+   or to force constellation:
+   <html data-particles="constellation">
+
+2) localStorage flag (takes effect on next load):
+   localStorage.setItem('qpp_particles','vortex'); // or 'constellation'
+
+Accessibility:
+- If the user prefers reduced motion, the system auto-loads a lighter constellation variant.
